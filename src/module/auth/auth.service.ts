@@ -11,42 +11,83 @@ export class AuthService {
   constructor(private readonly prisma: DatabaseService, private readonly jwt: JwtService) { }
 
   async login(data: LoginDto) {
+    const { email, password } = data;
 
-    const { email, password } = data
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+    });
 
-    const user = await this.prisma.user.findUnique({ where: { email } })
-    if (!user) throw new NotFoundException("O'ldin royhatdan o'tish kerak chuchvara !")
-
-    if (user.password) {
-      const isValid = await bcrypt.compare(password, user.password)
-
-      if (!isValid)
-        throw new NotFoundException("O'ldin royhatdan o'tish kerak chuchvara !")
-
-      return user
-    } else {
-      throw new NotFoundException('Google hali ulanmadi !?')
+    if (!user) {
+      throw new NotFoundException('Foydalanuvchi topilmadi');
     }
 
+    const isValid = await bcrypt.compare(password, user.password);
+
+    if (!isValid) {
+      throw new NotFoundException('Email yoki parol noto‘g‘ri');
+    }
+
+    const token = this.jwt.generateToken({
+      id: Number(user.id),
+      name: user.name,
+      role: user.role as any,
+    });
+
+    return {
+      success: true,
+      message: 'Login muvaffaqiyatli',
+      token,
+      user: {
+        id: user.id.toString(),
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    };
   }
 
 
   async register(payload: RegisterDto) {
+    const { email, name, password } = payload;
 
-    const { email, name, age, password } = payload
+    const oldUser = await this.prisma.user.findUnique({
+      where: { email },
+    });
 
-    const user = await this.prisma.user.findUnique({ where: { email } })
-    if (user) throw new ConflictException("Chuchvara")
+    if (oldUser) {
+      throw new ConflictException('Bu email oldin ro‘yxatdan o‘tgan');
+    }
 
-    if (!password)
-      throw new NotFoundException("parolni yubor !")
+    if (!password) {
+      throw new NotFoundException('Parolni yuboring');
+    }
 
-    let hash = await bcrypt.hash(password, 10)
+    const hash = await bcrypt.hash(password, 10);
 
-    await this.prisma.user.create({
-      data: { name, email, password: hash }
-    })
+    const user = await this.prisma.user.create({
+      data: {
+        name,
+        email,
+        password: hash,
+      },
+    });
 
-    return { success: true, message: "Yaratildi !?" }
+    const token = this.jwt.generateToken({
+      id: Number(user.id),
+      name: user.name,
+      role: user.role as any,
+    });
+
+    return {
+      success: true,
+      message: 'Register muvaffaqiyatli',
+      token,
+      user: {
+        id: user.id.toString(),
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    };
   }
 }
