@@ -3,10 +3,12 @@ import bcrypt from "bcrypt";
 import { DatabaseService } from '../../config/database/database.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { JwtService } from '../../config/jwt/jwt.service.js';
+
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: DatabaseService) { }
+  constructor(private readonly prisma: DatabaseService, private readonly jwt: JwtService) { }
 
   async login(data: LoginDto) {
 
@@ -42,7 +44,7 @@ export class AuthService {
     let hash = await bcrypt.hash(password, 10)
 
     await this.prisma.user.create({
-      data: { name, age, email, password: hash }
+      data: { name, email, password: hash }
     })
 
     return { success: true, message: "Yaratildi !?" }
