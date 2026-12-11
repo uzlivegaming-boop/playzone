@@ -12,7 +12,7 @@ import { GameService } from './game.service.js';
 
 @Controller('games')
 export class GameController {
-  constructor(private readonly service: GameService) {}
+  constructor(private readonly service: GameService) { }
 
   // Barcha game'lar
   @Get()

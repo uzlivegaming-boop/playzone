@@ -5,6 +5,6 @@ import { UserModule } from './module/user/user.module.js';
 import { GameModule } from './module/game/game.module.js';
 
 @Module({
-  imports: [DatabaseModule, UserModule, AuthModule, GameModule]
+  imports: [DatabaseModule, AuthModule, UserModule, GameModule]
 })
 export class AppModule { }

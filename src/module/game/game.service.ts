@@ -9,6 +9,7 @@ export class GameService {
   async getAllGames() {
     const data = await this.prisma.game.findMany({});
 
+    // @ts-ignore
     return data.map((game) => ({
       ...game,
       id: game.id.toString(),
